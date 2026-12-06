@@ -6,7 +6,7 @@ category: std
 docname: draft-vasters-json-structure-import-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
-date: 2026-06-09
+date: 2026-12-06
 consensus: true
 v: 3
 area: Web and Internet Transport
@@ -117,7 +117,10 @@ Example for `$import` at the root level:
 
 ~~~json
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.com/root-import.json",
+  "name": "RootImport",
+  "$uses": ["JSONStructureImport"],
   "$import": "https://example.com/people.json"
 }
 ~~~
@@ -127,7 +130,10 @@ the prior example:
 
 ~~~json
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.com/definitions-import.json",
+  "name": "DefinitionsImport",
+  "$uses": ["JSONStructureImport"],
   "definitions": {
     "$import": "https://example.com/people.json"
   }
@@ -201,7 +207,10 @@ as the type of the `person` property:
 
 ~~~json
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.com/order.json",
+  "name": "Order",
+  "$uses": ["JSONStructureImport"],
   "type": "object",
   "properties": {
     "person": {
@@ -230,7 +239,10 @@ schema:
 
 ~~~json
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.com/root-order.json",
+  "name": "Order",
+  "$uses": ["JSONStructureImport"],
   "$import": "https://example.com/people.json",
   "type": "object",
   "properties": {
@@ -248,7 +260,10 @@ The following schema is equivalent to the prior example:
 
 ~~~json
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.com/definitions-order.json",
+  "name": "Order",
+  "$uses": ["JSONStructureImport"],
   "type": "object",
   "properties": {
     "person": {
@@ -276,7 +291,10 @@ namespace:
 
 ~~~json
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.com/shadowed-order.json",
+  "name": "Order",
+  "$uses": ["JSONStructureImport"],
   "type": "object",
   "properties": {
     "person": {
@@ -311,7 +329,10 @@ before. However, the `Person` type is not imported and available.
 
 ~~~json
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.com/imported-address.json",
+  "name": "ShippingAddress",
+  "$uses": ["JSONStructureImport"],
   "type": "object",
   "properties": {
     "shippingAddress": {
@@ -338,15 +359,17 @@ schema documents.
 
 This add-in's keywords (`$import`, `$importdefs`) are identified as
 `JSONStructureImport` for the purposes of the `$uses` and `$offers` keywords
-of a meta-schema. Unlike the other add-ins defined by companion
-specifications, `JSONStructureImport` is listed in the extended meta-schema's
-own `$uses`, so it is available and enabled by default via the extended
-meta-schema without a schema author needing to list it in their own `$uses`:
+of a meta-schema. A document selects `JSONStructureImport` from the offers
+available through its parent meta-schema. The parent's own `$uses` validates
+the parent; it does not enable Import in a consuming document. Import resolution
+discovers reachable offers but does not select other features:
 
 ~~~ json
 {
   "$schema": "https://json-structure.org/meta/extended/v0/#",
-  "$id": "myschema",
+  "$id": "https://example.com/imported-person.json",
+  "name": "ImportedPerson",
+  "$uses": ["JSONStructureImport"],
   "$import": "https://example.com/people.json",
   "type": "object",
   "properties": {
@@ -354,7 +377,7 @@ meta-schema without a schema author needing to list it in their own `$uses`:
       "type": "string"
     },
     "address": {
-      "type": { "$ref": "#/definitions/Person/Address" }
+      "type": { "$ref": "#/definitions/Address" }
     }
   }
 }
