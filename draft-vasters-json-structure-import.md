@@ -13,10 +13,6 @@ area: Web and Internet Transport
 workgroup: Building Blocks for HTTP APIs
 keyword: Internet-Draft
 venue:
-  group: TBD
-  type: Working Group
-  mail: TBD
-  arch: TBD
   github: "json-structure/import"
   latest: "https://json-structure.github.io/import/draft-vasters-json-structure-import.html"
 
@@ -90,12 +86,12 @@ replacing the imported definition entirely. Local definitions take precedence
 over the imported definitions. A shadowing type cannot reference the imported
 type that it shadows.
 
-When importing definitions into a local namespace, the processor MUST ensure
-that all imported cross-references are resolved within the imported definitions
-themselves and not against the local schema. That means that any JSON Pointer
-reference ({{RFC6901}}) (`$ref`, `$extends`, or `$addins`) within imported definitions MUST be
-prefixed with the local namespace under which the definitions were imported.
-This applies recursively to any imported schema that itself contains imports.
+When importing definitions into a local namespace, the processor MUST rewrite
+internal JSON Pointers ({{RFC6901}}) used by `$ref`, `$extends`, or `$addins`
+to include the local namespace path. Each rewritten pointer MUST still
+identify the corresponding imported definition, not an unrelated local
+definition. This applies recursively to any imported schema that itself
+contains imports.
 
 ## `$import` Keyword {#import-keyword}
 
@@ -153,9 +149,10 @@ One can also import into any local namespace within the `definitions` section:
 ~~~
 
 The result of the import is that _all_ definitions from the external schema are
-available under the `People` namespace. The namespace structure and any
-cross-references that exist within an imported schema, including any imports
-that it may have, are unaffected by being imported.
+available under the `People` namespace. Their relative namespace structure
+and reference relationships are preserved, including for nested imports.
+For example, an internal pointer `#/definitions/Person` becomes
+`#/definitions/People/Person` and still identifies the imported `Person`.
 
 The `$import` keyword MAY be used many times within a schema to import multiple
 external schemas into distinct local namespaces.
@@ -410,6 +407,8 @@ This document does not require any IANA actions.
   document and distinguished discovery of imported offers from activation.
 - Completed the import example headers and corrected a JSON Pointer and JSON
   syntax in the enabling example.
+- Clarified that importing into a namespace rewrites internal pointers
+  without changing which imported definitions they identify.
 
 # Changes from draft-vasters-json-structure-import-01
 {:numbered="false"}
@@ -423,8 +422,3 @@ This document does not require any IANA actions.
 {:numbered="false"}
 
 - No substantive changes; date update only.
-
-# Acknowledgments
-{:numbered="false"}
-
-TODO acknowledge.
