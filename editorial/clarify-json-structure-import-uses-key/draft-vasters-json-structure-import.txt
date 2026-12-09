@@ -4,8 +4,8 @@
 
 Building Blocks for HTTP APIs                                 C. Vasters
 Internet-Draft                                     Microsoft Corporation
-Intended status: Standards Track                             9 June 2026
-Expires: 11 December 2026
+Intended status: Standards Track                         6 December 2026
+Expires: 9 June 2027
 
 
                          JSON Structure: Import
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 11 December 2026.
+   This Internet-Draft will expire on 9 June 2027.
 
 Copyright Notice
 
@@ -158,7 +158,10 @@ Table of Contents
    Example for $import at the root level:
 
    {
-     "$schema": "https://json-structure.org/meta/core/v0/#",
+     "$schema": "https://json-structure.org/meta/extended/v0/#",
+     "$id": "https://example.com/root-import.json",
+     "name": "RootImport",
+     "$uses": ["JSONStructureImport"],
      "$import": "https://example.com/people.json"
    }
 
@@ -166,7 +169,10 @@ Table of Contents
    equivalent to the prior example:
 
    {
-     "$schema": "https://json-structure.org/meta/core/v0/#",
+     "$schema": "https://json-structure.org/meta/extended/v0/#",
+     "$id": "https://example.com/definitions-import.json",
+     "name": "DefinitionsImport",
+     "$uses": ["JSONStructureImport"],
      "definitions": {
        "$import": "https://example.com/people.json"
      }
@@ -238,7 +244,10 @@ Table of Contents
    local schema as the type of the person property:
 
    {
-     "$schema": "https://json-structure.org/meta/core/v0/#",
+     "$schema": "https://json-structure.org/meta/extended/v0/#",
+     "$id": "https://example.com/order.json",
+     "name": "Order",
+     "$uses": ["JSONStructureImport"],
      "type": "object",
      "properties": {
        "person": {
@@ -265,7 +274,10 @@ Table of Contents
    root namespace of the local schema:
 
    {
-     "$schema": "https://json-structure.org/meta/core/v0/#",
+     "$schema": "https://json-structure.org/meta/extended/v0/#",
+     "$id": "https://example.com/root-order.json",
+     "name": "Order",
+     "$uses": ["JSONStructureImport"],
      "$import": "https://example.com/people.json",
      "type": "object",
      "properties": {
@@ -281,7 +293,10 @@ Table of Contents
    The following schema is equivalent to the prior example:
 
    {
-     "$schema": "https://json-structure.org/meta/core/v0/#",
+     "$schema": "https://json-structure.org/meta/extended/v0/#",
+     "$id": "https://example.com/definitions-order.json",
+     "name": "Order",
+     "$uses": ["JSONStructureImport"],
      "type": "object",
      "properties": {
        "person": {
@@ -307,7 +322,10 @@ Table of Contents
    type within the same namespace:
 
    {
-     "$schema": "https://json-structure.org/meta/core/v0/#",
+     "$schema": "https://json-structure.org/meta/extended/v0/#",
+     "$id": "https://example.com/shadowed-order.json",
+     "name": "Order",
+     "$uses": ["JSONStructureImport"],
      "type": "object",
      "properties": {
        "person": {
@@ -342,7 +360,10 @@ Table of Contents
    not imported and available.
 
    {
-     "$schema": "https://json-structure.org/meta/core/v0/#",
+     "$schema": "https://json-structure.org/meta/extended/v0/#",
+     "$id": "https://example.com/imported-address.json",
+     "name": "ShippingAddress",
+     "$uses": ["JSONStructureImport"],
      "type": "object",
      "properties": {
        "shippingAddress": {
@@ -368,15 +389,17 @@ Table of Contents
 
    This add-in's keywords ($import, $importdefs) are identified as
    JSONStructureImport for the purposes of the $uses and $offers
-   keywords of a meta-schema.  Unlike the other add-ins defined by
-   companion specifications, JSONStructureImport is listed in the
-   extended meta-schema's own $uses, so it is available and enabled by
-   default via the extended meta-schema without a schema author needing
-   to list it in their own $uses:
+   keywords of a meta-schema.  A document selects JSONStructureImport
+   from the offers available through its parent meta-schema.  The
+   parent's own $uses validates the parent; it does not enable Import in
+   a consuming document.  Import resolution discovers reachable offers
+   but does not select other features:
 
    {
      "$schema": "https://json-structure.org/meta/extended/v0/#",
-     "$id": "myschema",
+     "$id": "https://example.com/imported-person.json",
+     "name": "ImportedPerson",
+     "$uses": ["JSONStructureImport"],
      "$import": "https://example.com/people.json",
      "type": "object",
      "properties": {
@@ -384,7 +407,7 @@ Table of Contents
          "type": "string"
        },
        "address": {
-         "type": { "$ref": "#/definitions/Person/Address" }
+         "type": { "$ref": "#/definitions/Address" }
        }
      }
    }
