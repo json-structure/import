@@ -27,7 +27,6 @@ About This Document
    https://datatracker.ietf.org/doc/draft-vasters-json-structure-
    import/.
 
-
    Source for this draft and an issue tracker can be found at
    https://github.com/json-structure/import.
 
@@ -82,7 +81,6 @@ Table of Contents
    Changes from draft-vasters-json-structure-import-03
    Changes from draft-vasters-json-structure-import-01
    Changes from draft-vasters-json-structure-import-00
-   Acknowledgments
    Author's Address
 
 1.  Introduction
@@ -131,13 +129,11 @@ Table of Contents
    shadowing type cannot reference the imported type that it shadows.
 
    When importing definitions into a local namespace, the processor MUST
-   ensure that all imported cross-references are resolved within the
-   imported definitions themselves and not against the local schema.
-   That means that any JSON Pointer reference ([RFC6901]) ($ref,
-   $extends, or $addins) within imported definitions MUST be prefixed
-   with the local namespace under which the definitions were imported.
-   This applies recursively to any imported schema that itself contains
-   imports.
+   rewrite internal JSON Pointers ([RFC6901]) used by $ref, $extends, or
+   $addins to include the local namespace path.  Each rewritten pointer
+   MUST still identify the corresponding imported definition, not an
+   unrelated local definition.  This applies recursively to any imported
+   schema that itself contains imports.
 
 3.1.  $import Keyword
 
@@ -191,10 +187,11 @@ Table of Contents
    }
 
    The result of the import is that _all_ definitions from the external
-   schema are available under the People namespace.  The namespace
-   structure and any cross-references that exist within an imported
-   schema, including any imports that it may have, are unaffected by
-   being imported.
+   schema are available under the People namespace.  Their relative
+   namespace structure and reference relationships are preserved,
+   including for nested imports.  For example, an internal pointer
+   #/definitions/Person becomes #/definitions/People/Person and still
+   identifies the imported Person.
 
    The $import keyword MAY be used many times within a schema to import
    multiple external schemas into distinct local namespaces.
@@ -474,6 +471,10 @@ Changes from draft-vasters-json-structure-import-03
    *  Completed the import example headers and corrected a JSON Pointer
       and JSON syntax in the enabling example.
 
+   *  Clarified that importing into a namespace rewrites internal
+      pointers without changing which imported definitions they
+      identify.
+
 Changes from draft-vasters-json-structure-import-01
 
    *  Added RFC6901 to normative references.
@@ -487,10 +488,6 @@ Changes from draft-vasters-json-structure-import-01
 Changes from draft-vasters-json-structure-import-00
 
    *  No substantive changes; date update only.
-
-Acknowledgments
-
-   TODO acknowledge.
 
 Author's Address
 

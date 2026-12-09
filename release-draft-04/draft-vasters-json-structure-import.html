@@ -1090,9 +1090,8 @@ external schema documents.<a href="#section-abstract-1" class="pilcrow">¶</a></
 <p id="section-note.1-2">
         The latest revision of this draft can be found at <span><a href="https://json-structure.github.io/import/draft-vasters-json-structure-import.html">https://json-structure.github.io/import/draft-vasters-json-structure-import.html</a></span>.
         Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-vasters-json-structure-import/">https://datatracker.ietf.org/doc/draft-vasters-json-structure-import/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
-<p id="section-note.1-3"></p>
-<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
-        <span><a href="https://github.com/json-structure/import">https://github.com/json-structure/import</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/json-structure/import">https://github.com/json-structure/import</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
 </section>
 <div id="status-of-memo">
 <section id="section-boilerplate.1">
@@ -1200,10 +1199,7 @@ external schema documents.<a href="#section-abstract-1" class="pilcrow">¶</a></
             <p id="section-toc.1-1.11.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-changes-from-draft-vasters-js" class="internal xref">Changes from draft-vasters-json-structure-import-00</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
-            <p id="section-toc.1-1.12.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.12.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1257,12 +1253,12 @@ definitions with local definitions of the same name and in the same namespace,
 replacing the imported definition entirely. Local definitions take precedence
 over the imported definitions. A shadowing type cannot reference the imported
 type that it shadows.<a href="#section-3-4" class="pilcrow">¶</a></p>
-<p id="section-3-5">When importing definitions into a local namespace, the processor MUST ensure
-that all imported cross-references are resolved within the imported definitions
-themselves and not against the local schema. That means that any JSON Pointer
-reference (<span>[<a href="#RFC6901" class="cite xref">RFC6901</a>]</span>) (<code>$ref</code>, <code>$extends</code>, or <code>$addins</code>) within imported definitions MUST be
-prefixed with the local namespace under which the definitions were imported.
-This applies recursively to any imported schema that itself contains imports.<a href="#section-3-5" class="pilcrow">¶</a></p>
+<p id="section-3-5">When importing definitions into a local namespace, the processor MUST rewrite
+internal JSON Pointers (<span>[<a href="#RFC6901" class="cite xref">RFC6901</a>]</span>) used by <code>$ref</code>, <code>$extends</code>, or <code>$addins</code>
+to include the local namespace path. Each rewritten pointer MUST still
+identify the corresponding imported definition, not an unrelated local
+definition. This applies recursively to any imported schema that itself
+contains imports.<a href="#section-3-5" class="pilcrow">¶</a></p>
 <div id="import-keyword">
 <section id="section-3.1">
         <h3 id="name-import-keyword">
@@ -1323,9 +1319,10 @@ the prior example:<a href="#section-3.1-6" class="pilcrow">¶</a></p>
 </pre><a href="#section-3.1-9" class="pilcrow">¶</a>
 </div>
 <p id="section-3.1-10">The result of the import is that <em>all</em> definitions from the external schema are
-available under the <code>People</code> namespace. The namespace structure and any
-cross-references that exist within an imported schema, including any imports
-that it may have, are unaffected by being imported.<a href="#section-3.1-10" class="pilcrow">¶</a></p>
+available under the <code>People</code> namespace. Their relative namespace structure
+and reference relationships are preserved, including for nested imports.
+For example, an internal pointer <code>#/definitions/Person</code> becomes
+<code>#/definitions/People/Person</code> and still identifies the imported <code>Person</code>.<a href="#section-3.1-10" class="pilcrow">¶</a></p>
 <p id="section-3.1-11">The <code>$import</code> keyword MAY be used many times within a schema to import multiple
 external schemas into distinct local namespaces.<a href="#section-3.1-11" class="pilcrow">¶</a></p>
 </section>
@@ -1666,6 +1663,10 @@ document and distinguished discovery of imported offers from activation.<a href=
           <p id="appendix-A-1.2.1">Completed the import example headers and corrected a JSON Pointer and JSON
 syntax in the enabling example.<a href="#appendix-A-1.2.1" class="pilcrow">¶</a></p>
 </li>
+        <li class="normal" id="appendix-A-1.3">
+          <p id="appendix-A-1.3.1">Clarified that importing into a namespace rewrites internal pointers
+without changing which imported definitions they identify.<a href="#appendix-A-1.3.1" class="pilcrow">¶</a></p>
+</li>
       </ul>
 </section>
 </div>
@@ -1700,16 +1701,8 @@ reference" and added RFC 6901 citation.<a href="#appendix-B-1.2.1" class="pilcro
       </ul>
 </section>
 </div>
-<div id="acknowledgments">
-<section id="appendix-D">
-      <h2 id="name-acknowledgments">
-<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
-      </h2>
-<p id="appendix-D-1">TODO acknowledge.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
-</section>
-</div>
 <div id="authors-addresses">
-<section id="appendix-E">
+<section id="appendix-D">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>
