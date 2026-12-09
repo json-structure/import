@@ -6,7 +6,7 @@ category: std
 docname: draft-vasters-json-structure-import-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
-date: 2026-12-06
+date: 2026-12-09
 consensus: true
 v: 3
 area: Web and Internet Transport
@@ -402,6 +402,14 @@ This document does not require any IANA actions.
 
 
 --- back
+
+# Changes from draft-vasters-json-structure-import-03
+{:numbered="false"}
+
+- Specified explicit selection of `JSONStructureImport` by the consuming
+  document and distinguished discovery of imported offers from activation.
+- Completed the import example headers and corrected a JSON Pointer and JSON
+  syntax in the enabling example.
 
 # Changes from draft-vasters-json-structure-import-01
 {:numbered="false"}
